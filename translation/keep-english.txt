@@ -275,3 +275,12 @@ pattern [A-Za-z0-9._-]+@[A-Za-z0-9.-]+
 
 # 패키지 관리자 이름
 key dependencies.package_managers.SWIFT
+key dependencies.package_managers.APK
+
+# DevOps 플랫폼 카드에 줄여 적은 제품명
+key onboarding.create_project.configure.bitbucket_server_card
+
+# 아키텍처 제약의 From, To 조건 이름. 화면의 패턴 입력란 이름과 같습니다
+key architecture.assertions.form.from_pattern_number
+key architecture.assertions.form.to_pattern_number
+key architecture.assertions.list.from_to

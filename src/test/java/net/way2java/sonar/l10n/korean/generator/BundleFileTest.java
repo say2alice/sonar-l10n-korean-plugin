@@ -27,6 +27,17 @@ class BundleFileTest {
     assertThat(EnglishBundleGenerator.toMap(BundleFile.read(file))).isEqualTo(source);
   }
 
+  // NFR-BD-05, ADR-0025
+  @Test
+  void splitSampleReadsBackAsParsed(@TempDir Path dir) throws IOException {
+    Map<String, String> source = DefaultMessagesParserTest.splitSample();
+    Path file = dir.resolve("bundle.properties");
+
+    BundleFile.write(file, List.of("머리말"), source);
+
+    assertThat(EnglishBundleGenerator.toMap(BundleFile.read(file))).isEqualTo(source);
+  }
+
   // NFR-BD-05
   @Test
   void escapesOnlyWhatPropertiesWouldChange(@TempDir Path dir) {

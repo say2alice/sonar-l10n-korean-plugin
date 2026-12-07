@@ -231,7 +231,7 @@ cd -
 
 ### 기준 원본 갱신
 
-기준 원본은 `pom.xml`의 `sonarqube.webapp.tag`, `sonarqube.webapp.messages.path`입니다. 새 Community Build가 나오면 이 값을 그 버전의 웹앱 태그로 바꾼 뒤 영어 기본 번들을 다시 만듭니다. GitHub에 접속할 수 있어야 합니다.
+기준 원본은 `pom.xml`의 `sonarqube.webapp.tag`, `sonarqube.webapp.messages.path`입니다. 새 Community Build가 나오면 이 값을 그 버전의 웹앱 태그로 바꾼 뒤 영어 기본 번들을 다시 만듭니다. GitHub에 접속할 수 있어야 합니다. 26.12부터 `default.ts`는 키를 담지 않고 같은 폴더의 JSON 파일을 펼치며, 생성기가 그 JSON 파일도 같은 태그에서 받아 펼친 순서대로 합칩니다.
 
 1. 두 태그 사이의 키 차이를 봅니다. 태그는 비교할 버전으로 바꿔 입력합니다.
 
