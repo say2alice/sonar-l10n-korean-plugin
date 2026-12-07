@@ -357,3 +357,8 @@ Container Image	컨테이너 이미지
 Workspace	워크스페이스		Bitbucket Cloud의 워크스페이스입니다
 Ask AI	AI에게 질문		도움말 메뉴의 AI 질문 기능입니다
 Attack Surface	공격 표면		
+Assertion	제약	단언|어서션|단정	조직 정책으로 정하는 아키텍처 의존 조건(26.12). 설명문이 말하는 architecture constraints의 뜻으로 옮겼습니다. Assertion deviation은 제약 이탈입니다. 관계 Deny는 거부, Exclusive allow는 배타적 허용입니다. 조건 이름 From, To는 영문으로 둡니다. 사용자 결정
+Snoozed	일시 보류	열림 전환 대기	이슈 상태 DEFERRED의 화면 이름(26.12). 이슈를 지정한 날짜까지 미뤄 두는 Snooze 전환의 결과입니다. Pause의 일시 중지와 구별합니다. 같은 필드인 Snooze Date는 열림 전환 예정일입니다. 사용자 결정
+Remediation	수정		수정 작업량, 수동 수정, 자동 수정과 같은 낱말입니다. 조치는 쓰지 않습니다. 대시보드 위젯 Main branch remediation, Pull request remediation은 브랜치를 고친다는 뜻으로 읽히지 않게 메인 브랜치 발견 사항 수정, 풀 리퀘스트 발견 사항 수정으로 옮깁니다(26.12). Remediation overview는 수정 개요입니다. 기능 이름 Remediation Agent는 영문으로 둡니다. 사용자 결정
+Introduced	신규 발생	도입됨	수정 위젯에서 이슈나 의존성 위험이 새로 생긴 것(26.12). Introduced vs. closed는 신규 발생 대 닫힘입니다. 이슈 속성 issue.introduced(발생 시점)와 구별합니다. New Code는 여전히 새 코드입니다. 사용자 결정
+Dry Run	모의 실행	시험 실행|드라이 런	머지 리퀘스트나 풀 리퀘스트를 열지 않고 결과만 확인하는 CI 구성 실행(26.12). 사용자 결정
