@@ -1,0 +1,8 @@
+{
+  "zeta": "Zeta",
+  "double_quoted": "Say \"hi\"",
+  "dashboard.delete_section_confirm": "Delete “{name}”?\n\nThis is permanent.",
+  "since_previous_version.short": "Δ version",
+  "metric_domain.Integration Tests": "Integration Tests",
+  "hotspots.find_in_status_filter_x": " You can find it again."
+}
