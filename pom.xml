@@ -43,8 +43,8 @@
 
     <sonar.plugin.key>l10nkorean</sonar.plugin.key>
     <sonar.plugin.class>net.way2java.sonar.l10n.korean.KoreanPackPlugin</sonar.plugin.class>
-    <!-- 지원 하한인 Community Build 26.1의 API 버전 -->
-    <sonar.plugin.api.min.version>13.4.3.4290</sonar.plugin.api.min.version>
+    <!-- 지원 하한인 기준 버전(Community Build 26.12)의 API 버전. 기준 원본을 갱신할 때 함께 올립니다(문서 저장소 ADR-0026) -->
+    <sonar.plugin.api.min.version>14.2.0.5584</sonar.plugin.api.min.version>
 
     <!-- 번역 기준 원본. 영문 번들 생성기와 기준 태그 검사가 읽습니다(문서 저장소 ADR-0015) -->
     <sonarqube.webapp.tag>sqcb-26.12.0</sonarqube.webapp.tag>
@@ -53,7 +53,7 @@
     <translation.requireComplete>false</translation.requireComplete>
 
     <sonar-plugin-api.version>14.1.0.5543</sonar-plugin-api.version>
-    <!-- 플러그인 테스트의 실행 환경인 sonar-plugin-api-impl의 버전 -->
+    <!-- 플러그인 테스트의 실행 환경인 sonar-plugin-api-impl의 버전. 기준 버전과 같습니다 -->
     <sonarqube.version>26.12.0.136340</sonarqube.version>
     <icu4j.version>78.3</icu4j.version>
     <junit.version>6.1.3</junit.version>
@@ -136,6 +136,7 @@
           <configuration>
             <systemPropertyVariables>
               <sonarqube.webapp.tag>${sonarqube.webapp.tag}</sonarqube.webapp.tag>
+              <sonarqube.version>${sonarqube.version}</sonarqube.version>
               <translation.requireComplete>${translation.requireComplete}</translation.requireComplete>
             </systemPropertyVariables>
           </configuration>

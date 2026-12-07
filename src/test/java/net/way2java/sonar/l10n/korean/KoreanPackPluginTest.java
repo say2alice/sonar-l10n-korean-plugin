@@ -15,11 +15,13 @@ import org.sonar.api.utils.Version;
 
 class KoreanPackPluginTest {
 
-  // FR-PK-03
+  // FR-PK-03. 실행 환경은 지원 하한인 기준 버전입니다. 버전은 pom.xml의 sonarqube.version에서 받습니다
   @Test
   void defineRegistersNoExtension() {
+    String baseline = System.getProperty("sonarqube.version");
+    assertThat(baseline).as("시스템 속성 sonarqube.version").isNotBlank();
     Plugin.Context context = new Plugin.Context(
-        SonarRuntimeImpl.forSonarQube(Version.create(26, 1), SonarQubeSide.SERVER, SonarEdition.COMMUNITY));
+        SonarRuntimeImpl.forSonarQube(Version.parse(baseline), SonarQubeSide.SERVER, SonarEdition.COMMUNITY));
 
     new KoreanPackPlugin().define(context);
 
