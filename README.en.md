@@ -6,7 +6,7 @@ A language pack plugin that displays the SonarQube Community Build web interface
 
 | Item | Details |
 | --- | --- |
-| Supported versions | Community Build 26.1 and later |
+| Supported versions | Community Build 26.1 and later. Each release supports different server versions; see the table in [Download](#download) |
 | Download | <https://gitlab.way2java.net/jangb/sonar-l10n-korean-plugin/-/releases><br />GitHub mirror: <https://github.com/say2alice/sonar-l10n-korean-plugin/releases> |
 | Plugin key | `l10nkorean`. This is a different plugin from the existing Korean pack `l10nko` |
 | Contact | GitHub issues <https://github.com/say2alice/sonar-l10n-korean-plugin/issues> |
@@ -17,7 +17,7 @@ To install and use the plugin, read the [User guide](#user-guide). To fix transl
 
 ### Before you install
 
-- Install on Community Build 26.1 or later. On an earlier version the server does not start and the log shows `Plugin Korean Pack [l10nkorean] requires at least Sonar Plugin API version 13.4.3.4290`. Remove the jar and the server starts again.
+- Install the release that matches your server version, from the table in [Download](#download). On a server with a lower plugin API than the release requires, the server does not start and the log shows `Plugin Korean Pack [l10nkorean] requires at least Sonar Plugin API version <API version>`. Remove the jar and the server starts again.
 - Do not install together with another language pack, including the existing Korean pack (`l10nko`). With both installed, much of the interface appears in English when viewed in the other pack's language. Remove other language packs in Administration > Marketplace, or delete their jars from `extensions/plugins/`.
 - Keep only one version of the jar. With two versions the server logs `Found two versions of the plugin 'Korean Pack'` and does not start.
 - Commercial editions (Developer, Enterprise, Data Center) are not supported.
@@ -28,32 +28,33 @@ Download `sonar-l10n-korean-plugin-<version>.jar` from the release that matches 
 
 | Server (Community Build) | Release |
 | --- | --- |
+| 26.12 | `v26.12.0` |
 | 26.11 | `v26.11.1` |
 | 26.1 ~ 26.10 | `v26.10.1` |
 
-Other releases also install on 26.1 and later, but because they translate a different version's text, some text appears in English or as a different sentence.
+From `v26.12.0`, each release supports only its baseline version and later. Releases up to `v26.11.1` install on 26.1 and later, but when they translate a different version's text, some text appears in English or as a different sentence.
 
 ### Installation
 
 #### Docker container
 
-Install on a server running from the official Docker image. In the commands, `sonarqube` is the container name and `26.11.1` is the version to install. Replace both with your actual values.
+Install on a server running from the official Docker image. In the commands, `sonarqube` is the container name and `26.12.0` is the version to install. Replace both with your actual values.
 
 1. Download the jar.
 
     ```bash
-    curl -fLO https://gitlab.way2java.net/api/v4/projects/105/packages/generic/sonar-l10n-korean-plugin/26.11.1/sonar-l10n-korean-plugin-26.11.1.jar
+    curl -fLO https://gitlab.way2java.net/api/v4/projects/105/packages/generic/sonar-l10n-korean-plugin/26.12.0/sonar-l10n-korean-plugin-26.12.0.jar
     ```
 
-    `sonar-l10n-korean-plugin-26.11.1.jar` should appear in the current folder.
+    `sonar-l10n-korean-plugin-26.12.0.jar` should appear in the current folder.
 
 2. Copy the jar to the container's plugin folder.
 
     ```bash
-    docker cp sonar-l10n-korean-plugin-26.11.1.jar sonarqube:/opt/sonarqube/extensions/plugins/
+    docker cp sonar-l10n-korean-plugin-26.12.0.jar sonarqube:/opt/sonarqube/extensions/plugins/
     ```
 
-    A line starting with `Successfully copied` should appear.
+    No output means success. When you type the command in a terminal, a line starting with `Successfully copied` appears.
 
 3. Restart the container.
 
@@ -69,7 +70,7 @@ Install on a server running from the official Docker image. In the commands, `so
     docker logs sonarqube | grep "Korean Pack"
     ```
 
-    A line containing `Deploy Korean Pack / 26.11.1` should appear. If not, check the path in step 2 and the server version.
+    A line containing `Deploy Korean Pack / 26.12.0` should appear. If not, check the path in step 2 and the server version.
 
 5. The first time you log in as an administrator, a plugin installation risk consent screen appears. Accept it.
 

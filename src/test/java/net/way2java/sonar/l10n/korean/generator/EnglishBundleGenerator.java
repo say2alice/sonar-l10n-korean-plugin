@@ -5,6 +5,7 @@
 package net.way2java.sonar.l10n.korean.generator;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -48,7 +49,7 @@ public final class EnglishBundleGenerator {
   }
 
   static void generate(String tag, String path, Path bundleDir) throws IOException, InterruptedException {
-    Map<String, String> english = DefaultMessagesParser.parse(fetch(tag, path));
+    Map<String, String> english = read(tag, path);
     Path englishFile = bundleDir.resolve(ENGLISH_BUNDLE);
     Path translationFile = bundleDir.resolve(TRANSLATION_BUNDLE);
     Map<String, String> oldEnglish = toMap(BundleFile.read(englishFile));
@@ -74,10 +75,30 @@ public final class EnglishBundleGenerator {
   }
 
   static void diff(String path, String fromTag, String toTag) throws IOException, InterruptedException {
-    Map<String, String> before = DefaultMessagesParser.parse(fetch(fromTag, path));
-    Map<String, String> after = DefaultMessagesParser.parse(fetch(toTag, path));
+    Map<String, String> before = read(fromTag, path);
+    Map<String, String> after = read(toTag, path);
     System.out.println("# " + fromTag + " → " + toTag);
     System.out.print(KeyDiff.between(before, after).report());
+  }
+
+  /** 태그의 원본을 읽습니다. `default.ts`가 JSON 파일을 펼치면 그 파일도 같은 태그에서 받습니다(ADR-0025). */
+  static Map<String, String> read(String tag, String path) throws IOException, InterruptedException {
+    return DefaultMessagesParser.parse(fetch(tag, path), relative -> {
+      try {
+        return fetch(tag, resolve(path, relative));
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new IllegalStateException(e);
+      }
+    });
+  }
+
+  /** `import` 문의 상대 경로를 `default.ts`의 폴더 기준으로 풉니다. */
+  static String resolve(String path, String relative) {
+    String folder = path.substring(0, path.lastIndexOf('/') + 1);
+    return URI.create(folder + relative).normalize().getPath();
   }
 
   private static String fetch(String tag, String path) throws IOException, InterruptedException {

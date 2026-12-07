@@ -6,7 +6,7 @@ SonarQube Community Build의 웹 화면을 한국어로 표시하는 언어팩 �
 
 | 항목 | 내용 |
 | --- | --- |
-| 지원 범위 | Community Build 26.1 이상 |
+| 지원 범위 | Community Build 26.1 이상. 릴리스마다 지원하는 서버 버전이 다르므로 [내려받기](#내려받기)의 표를 봅니다 |
 | 내려받기 | <https://gitlab.way2java.net/jangb/sonar-l10n-korean-plugin/-/releases><br />GitHub 미러: <https://github.com/say2alice/sonar-l10n-korean-plugin/releases> |
 | 플러그인 키 | `l10nkorean`. 기존 한국어팩 `l10nko`와 다른 플러그인입니다 |
 | 문의 | GitHub 이슈 <https://github.com/say2alice/sonar-l10n-korean-plugin/issues> |
@@ -17,7 +17,7 @@ SonarQube Community Build의 웹 화면을 한국어로 표시하는 언어팩 �
 
 ### 주의사항
 
-- Community Build 26.1 이상에 설치합니다. 26.1보다 낮은 버전에서는 서버가 시작되지 않고 로그에 `Plugin Korean Pack [l10nkorean] requires at least Sonar Plugin API version 13.4.3.4290`이 남습니다. jar를 지우면 다시 시작됩니다.
+- [내려받기](#내려받기)의 표에서 서버 버전에 맞는 릴리스를 설치합니다. 릴리스가 요구하는 플러그인 API보다 낮은 서버에서는 서버가 시작되지 않고 로그에 `Plugin Korean Pack [l10nkorean] requires at least Sonar Plugin API version <API 버전>`이 남습니다. jar를 지우면 다시 시작됩니다.
 - 다른 언어팩과 함께 설치하지 않습니다. 기존 한국어팩(`l10nko`)도 마찬가지입니다. 함께 설치하면 다른 언어팩의 언어로 볼 때 화면 문구의 상당수가 영문으로 나옵니다. 다른 언어팩은 관리 > 마켓플레이스에서 제거하거나 `extensions/plugins/`에서 jar를 지웁니다.
 - jar는 한 버전만 둡니다. 두 버전이 있으면 서버가 `Found two versions of the plugin 'Korean Pack'`을 남기고 시작되지 않습니다.
 - 상용 에디션(Developer, Enterprise, Data Center)은 지원하지 않습니다.
@@ -28,32 +28,33 @@ SonarQube Community Build의 웹 화면을 한국어로 표시하는 언어팩 �
 
 | 서버(Community Build) | 릴리스 |
 | --- | --- |
+| 26.12 | `v26.12.0` |
 | 26.11 | `v26.11.1` |
 | 26.1 ~ 26.10 | `v26.10.1` |
 
-다른 릴리스도 26.1 이상에 설치되지만, 서버 버전과 번역 기준이 달라 일부 문구가 영문이나 다른 문장으로 나옵니다.
+`v26.12.0`부터 릴리스는 그 기준 버전 이상만 지원합니다. `v26.11.1` 이하의 릴리스는 26.1 이상에 설치되지만, 서버 버전과 번역 기준이 다르면 일부 문구가 영문이나 다른 문장으로 나옵니다.
 
 ### 설치
 
 #### Docker 컨테이너
 
-공식 Docker 이미지로 실행 중인 서버에 설치합니다. 명령의 `sonarqube`는 컨테이너 이름, `26.11.1`은 설치할 버전입니다. 실제 값으로 바꿔 입력합니다.
+공식 Docker 이미지로 실행 중인 서버에 설치합니다. 명령의 `sonarqube`는 컨테이너 이름, `26.12.0`은 설치할 버전입니다. 실제 값으로 바꿔 입력합니다.
 
 1. jar를 내려받습니다.
 
     ```bash
-    curl -fLO https://gitlab.way2java.net/api/v4/projects/105/packages/generic/sonar-l10n-korean-plugin/26.11.1/sonar-l10n-korean-plugin-26.11.1.jar
+    curl -fLO https://gitlab.way2java.net/api/v4/projects/105/packages/generic/sonar-l10n-korean-plugin/26.12.0/sonar-l10n-korean-plugin-26.12.0.jar
     ```
 
-    현재 폴더에 `sonar-l10n-korean-plugin-26.11.1.jar`가 생겨야 합니다.
+    현재 폴더에 `sonar-l10n-korean-plugin-26.12.0.jar`가 생겨야 합니다.
 
 2. jar를 컨테이너의 플러그인 폴더에 복사합니다.
 
     ```bash
-    docker cp sonar-l10n-korean-plugin-26.11.1.jar sonarqube:/opt/sonarqube/extensions/plugins/
+    docker cp sonar-l10n-korean-plugin-26.12.0.jar sonarqube:/opt/sonarqube/extensions/plugins/
     ```
 
-    `Successfully copied`로 시작하는 줄이 나와야 합니다.
+    아무것도 출력되지 않으면 됩니다. 터미널에서 직접 입력하면 `Successfully copied`로 시작하는 줄이 나옵니다.
 
 3. 컨테이너를 다시 시작합니다.
 
@@ -69,7 +70,7 @@ SonarQube Community Build의 웹 화면을 한국어로 표시하는 언어팩 �
     docker logs sonarqube | grep "Korean Pack"
     ```
 
-    `Deploy Korean Pack / 26.11.1`이 든 줄이 나와야 합니다. 나오지 않으면 2단계의 경로와 서버 버전을 확인합니다.
+    `Deploy Korean Pack / 26.12.0`이 든 줄이 나와야 합니다. 나오지 않으면 2단계의 경로와 서버 버전을 확인합니다.
 
 5. 관리자로 처음 로그인하면 플러그인 설치 위험 동의 화면이 나옵니다. 동의합니다.
 

@@ -4,38 +4,66 @@
  */
 package net.way2java.sonar.l10n.korean.generator;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * 웹앱 `default.ts`의 `defaultMessages` 객체 리터럴을 키와 값으로 읽습니다.
+ * 웹앱 `default.ts`의 `defaultMessages` 객체를 키와 값으로 읽습니다.
  *
- * <p>객체 리터럴에 쓰이는 표기만 다룹니다(문서 저장소 영문 번들 생성기 설계 §2). 다른 표기를 만나면 추측하지 않고 실패합니다.
+ * <p>객체의 항목은 키와 값(26.11까지의 형식)이거나 JSON 파일을 가져온 식별자의 펼침(26.12부터의 형식)입니다. 두 형식에
+ * 쓰이는 표기만 다룹니다(문서 저장소 영문 번들 생성기 설계 §2, ADR-0025). 다른 표기를 만나면 추측하지 않고 실패합니다.
  */
 public final class DefaultMessagesParser {
 
   private static final String START = "export const defaultMessages";
 
+  /** {@code import sharedMessages from './default/shared.json' with { type: 'json' };} 꼴의 JSON 가져오기입니다. */
+  private static final Pattern JSON_IMPORT = Pattern.compile(
+      "import\\s+([A-Za-z_$][\\w$]*)\\s+from\\s+(['\"])([^'\"]+\\.json)\\2");
+
   private final String source;
+  private final Function<String, String> jsonLoader;
+  private final Map<String, String> jsonImports = new HashMap<>();
   private int pos;
 
-  private DefaultMessagesParser(String source) {
+  private DefaultMessagesParser(String source, Function<String, String> jsonLoader) {
     this.source = source;
+    this.jsonLoader = jsonLoader;
   }
 
   /**
-   * 원본의 순서대로 키와 값을 돌려줍니다.
+   * 펼침 없이 키와 값만 담은 원본을 원본의 순서대로 읽습니다.
    *
-   * @throws IllegalArgumentException 객체를 찾지 못했거나 다루지 않는 표기를 만났을 때
+   * @throws IllegalArgumentException 객체를 찾지 못했거나 다루지 않는 표기를 만났을 때. 펼침을 만나도 실패합니다
    */
   public static Map<String, String> parse(String source) {
-    return new DefaultMessagesParser(source).parseObject();
+    return parse(source, path -> {
+      throw new IllegalArgumentException("펼친 JSON 파일을 받을 수 없습니다: " + path);
+    });
+  }
+
+  /**
+   * 원본의 순서대로 키와 값을 돌려줍니다. 펼친 JSON 파일의 키는 펼친 자리에 그 파일의 순서대로 둡니다.
+   *
+   * @param jsonLoader {@code import} 문에 적힌 상대 경로를 받아 그 JSON 파일의 내용을 돌려줍니다
+   * @throws IllegalArgumentException 객체를 찾지 못했거나, 다루지 않는 표기를 만났거나, 같은 키가 두 번 나올 때
+   */
+  public static Map<String, String> parse(String source, Function<String, String> jsonLoader) {
+    return new DefaultMessagesParser(source, jsonLoader).parseObject();
   }
 
   private Map<String, String> parseObject() {
     int start = source.indexOf(START);
     if (start < 0) {
       throw error("'" + START + "'를 찾지 못했습니다");
+    }
+    Matcher imports = JSON_IMPORT.matcher(source.substring(0, start));
+    while (imports.find()) {
+      jsonImports.put(imports.group(1), imports.group(3));
     }
     pos = source.indexOf('{', start);
     if (pos < 0) {
@@ -48,12 +76,17 @@ public final class DefaultMessagesParser {
       if (peek() == '}') {
         return messages;
       }
-      String key = readKey();
-      skipBlank();
-      expect(':');
-      String value = readValue();
-      if (messages.put(key, value) != null) {
-        throw error("키가 두 번 나옵니다: " + key);
+      if (source.startsWith("...", pos)) {
+        pos += 3;
+        spread(messages);
+      } else {
+        String key = readKey();
+        skipBlank();
+        expect(':');
+        String value = readValue();
+        if (messages.put(key, value) != null) {
+          throw error("키가 두 번 나옵니다: " + key);
+        }
       }
       skipBlank();
       if (peek() == ',') {
@@ -62,6 +95,25 @@ public final class DefaultMessagesParser {
         throw error("값 뒤에 ',' 또는 '}'가 와야 합니다");
       }
     }
+  }
+
+  private void spread(Map<String, String> messages) {
+    skipBlank();
+    int begin = pos;
+    while (pos < source.length() && isIdentifierPart(source.charAt(pos))) {
+      pos++;
+    }
+    String identifier = source.substring(begin, pos);
+    String path = jsonImports.get(identifier);
+    if (path == null) {
+      throw error("펼친 '" + identifier + "'는 JSON 파일을 가져온 식별자가 아닙니다");
+    }
+    // JavaScript에서는 뒤의 값이 이기지만, 조용히 하나를 고르면 원본의 실수가 번역에 숨습니다(ADR-0025)
+    JsonMessagesParser.parse(path, jsonLoader.apply(path)).forEach((key, value) -> {
+      if (messages.put(key, value) != null) {
+        throw error("키가 두 번 나옵니다: " + key + " (" + path + ")");
+      }
+    });
   }
 
   private String readKey() {
