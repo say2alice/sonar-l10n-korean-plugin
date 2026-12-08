@@ -109,8 +109,8 @@ Report bugs, translation errors, and suggestions in GitHub issues <https://githu
 
 | Item | Details |
 | --- | --- |
-| Translation source | `default.ts` in the SonarQube web app repository <https://github.com/SonarSource/sonarqube-webapp>. The baseline tag is `sonarqube.webapp.tag` in `pom.xml` |
-| Translation file | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties`. Edit values only. The English bundle generator keeps the keys and their order |
+| Translation source | `default.ts` in the SonarQube web app repository <https://github.com/SonarSource/sonarqube-webapp>, `core.properties` in the server jar of the same version, and the server setting definitions. The baseline is `sonarqube.webapp.tag` and `sonarqube.version` in `pom.xml` |
+| Translation file | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties` (web app keys and setting names) and `core_ko.properties` (keys of the server `core` bundle). Edit values only. The tools keep the keys and their order |
 | Translation rules | Style, notation, and message syntax rules are in the translation guidelines of the development guide. Terms are in `translation/glossary.tsv`, and rules for values kept in English are in `translation/keep-english.txt` |
 | Build | A Maven project that requires JDK 25 and includes the Maven Wrapper (`./mvnw`) |
 
