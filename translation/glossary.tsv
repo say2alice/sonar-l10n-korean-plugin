@@ -367,5 +367,5 @@ File Suffixes	파일 접미사		언어별 파일 확장자 설정(서버 설정,
 Provider	공급자		SCM 공급자, Terraform 공급자. Service Provider(SAML)는 서비스 공급자입니다(서버 설정, 26.12)
 Consumer Key	Consumer Key	컨슈머	Bitbucket OAuth consumer의 자격 증명. Bitbucket 화면의 이름이므로 영문으로 둡니다. Consumer Secret, OAuth consumer도 같습니다(서버 설정, 26.12). 사용자 결정
 In-code Issue Resolution	코드 내 이슈 해결		코드 주석으로 이슈를 해결하는 기능의 설정 범주(서버 설정, 26.12)
-Anticipated Transition	사전 상태 전환		IDE에서 미리 정한 이슈 상태 전환(서버 설정, 26.12)
+Anticipated Transition	미리 지정한 상태 전환	사전 상태 전환|예상된 상태 전환	아직 발견되지 않은 이슈에 미리 등록해 두고 다음 분석에서 이슈가 발견되면 적용하는 상태 전환(api/issues/anticipated_transitions). 예측이 아니므로 예상, 예정을 쓰지 않습니다(서버 설정, 26.12). 사용자 결정
 Orphan File	고립 파일		분석 대상과 연결되지 않은 파일. Orphan Pull Request(브랜치 없는 PR)와 구분합니다(서버 설정, 26.12)
