@@ -109,8 +109,8 @@ SonarQube는 브라우저 언어 설정을 따릅니다. 브라우저 언어 목
 
 | 항목 | 내용 |
 | --- | --- |
-| 번역 원본 | SonarQube 웹앱 저장소 <https://github.com/SonarSource/sonarqube-webapp>의 `default.ts`입니다. 기준 태그는 `pom.xml`의 `sonarqube.webapp.tag`입니다 |
-| 번역 파일 | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties`. 값만 고치고, 키와 순서는 영문 번들 생성기가 맞춥니다 |
+| 번역 원본 | SonarQube 웹앱 저장소 <https://github.com/SonarSource/sonarqube-webapp>의 `default.ts`, 같은 버전 서버 jar의 `core.properties`, 서버 설정 정의입니다. 기준 버전은 `pom.xml`의 `sonarqube.webapp.tag`, `sonarqube.version`입니다 |
+| 번역 파일 | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties`(웹앱 키와 설정 이름), `core_ko.properties`(서버 `core` 번들의 키). 값만 고치고, 키와 순서는 도구가 맞춥니다 |
 | 번역 규칙 | 문체, 표기, 메시지 구문 규칙은 개발 안내의 번역 지침에, 용어는 `translation/glossary.tsv`에, 영문으로 두는 값의 규칙은 `translation/keep-english.txt`에 있습니다 |
 | 빌드 | JDK 25가 필요한 Maven 프로젝트이며 Maven Wrapper(`./mvnw`)를 함께 둡니다 |
 
