@@ -170,7 +170,7 @@ key github
 | `translation/glossary.tsv` | 새 용어를 정했을 때. 여러 화면에서 되풀이되는 기능 용어와 번역이 갈릴 수 있는 동작, 상태 낱말만 올립니다. 탭으로 구분한 열은 `english`, `korean`, `forbidden`(쓰지 않는 표기, 여럿이면 `\|`로 구분), `note`(쓰임과 근거)입니다 |
 | `translation/keep-english.txt` | 값 전체를 영문으로 두기로 했을 때 |
 
-번역 대조표는 키마다 원문, 지금 번역, 중국어 팩과 일본어 팩의 번역을 나란히 둔 TSV입니다. 참고 팩은 이 저장소의 `local/reference/`에 클론합니다. 없으면 참고 열만 비웁니다.
+번역 대조표는 키마다 원문, 지금 번역, 중국어 팩과 일본어 팩의 번역을 나란히 둔 TSV입니다. 두 팩의 번역은 각 팩의 저장소에서 읽습니다. 그래서 처음 한 번 저장소 루트에서 아래 명령으로 두 저장소를 받아 둡니다. 받는 곳인 `local/`은 Git이 추적하지 않는 폴더입니다. 다른 곳에 받았으면 두 저장소가 든 폴더를 환경 변수 `L10N_REFERENCE_DIR`로 지정합니다. 받지 않아도 대조표는 만들어지며, 그때는 두 팩의 열이 비어 있습니다.
 
 ```bash
 git clone --depth 1 https://github.com/xuhuisheng/sonar-l10n-zh.git local/reference/sonar-l10n-zh
@@ -231,7 +231,7 @@ cd -
 
 ### 기준 원본 갱신
 
-기준 원본은 `pom.xml`의 `sonarqube.webapp.tag`, `sonarqube.webapp.messages.path`입니다. 새 Community Build가 나오면 이 값을 그 버전의 웹앱 태그로 바꾼 뒤 영어 기본 번들을 다시 만듭니다. GitHub에 접속할 수 있어야 합니다. 26.12부터 `default.ts`는 키를 담지 않고 같은 폴더의 JSON 파일을 펼치며, 생성기가 그 JSON 파일도 같은 태그에서 받아 펼친 순서대로 합칩니다.
+기준 원본은 `pom.xml`의 `sonarqube.webapp.tag`, `sonarqube.webapp.messages.path`입니다. 새 Community Build가 나오면 이 값을 그 버전의 웹앱 태그로 바꾼 뒤 영어 기본 번들을 다시 만듭니다. GitHub에 접속할 수 있어야 합니다. 26.12부터 `default.ts`에는 키가 없고, 같은 폴더의 JSON 파일을 가져와 하나로 합칩니다. 생성기도 같은 태그에서 그 JSON 파일을 받아 `default.ts`에 적힌 순서대로 합칩니다.
 
 1. 두 태그 사이의 키 차이를 봅니다. 태그는 비교할 버전으로 바꿔 입력합니다.
 
@@ -251,7 +251,7 @@ cd -
 
 ### 상용 번들 갱신
 
-상용 에디션 서버 본체의 번들 일곱 개(`governance` 등)는 같은 키가 있으면 우리 번역을 가립니다. 그래서 번들마다 한국어 파일을 둡니다. 영문 사본은 `translation/commercial/`에, 한국어 파일은 `src/main/resources/org/sonar/l10n/<번들>_ko.properties`에 있습니다.
+상용 에디션 서버 본체의 번들 일곱 개(`governance` 등)는 같은 키가 있으면 이 언어팩의 번역을 덮어씁니다. 그래서 번들마다 한국어 파일을 둡니다. 영문 사본은 `translation/commercial/`에, 한국어 파일은 `src/main/resources/org/sonar/l10n/<번들>_ko.properties`에 있습니다.
 
 번역 파일의 값을 고쳤거나 기준 원본을 갱신한 뒤에는 한국어 파일을 맞춥니다.
 
