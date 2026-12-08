@@ -14,19 +14,23 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
 /**
- * 웹앱 `default.ts`에서 영어 기본 번들을 만들고 번역 파일을 맞추거나, 두 웹앱 태그의 키 차이를 출력합니다.
+ * 웹앱 `default.ts`와 설정 정의 사본에서 영어 기본 번들을 만들고 번역 파일을 맞추거나, 두 웹앱 태그의 키 차이를 출력합니다.
  *
- * <p>빌드에는 들어가지 않으며 `scripts/english-bundle.sh`가 실행합니다(문서 저장소 ADR-0012, ADR-0015).
+ * <p>빌드에는 들어가지 않으며 `scripts/english-bundle.sh`가 실행합니다(문서 저장소 ADR-0012, ADR-0015, ADR-0027).
  */
 public final class EnglishBundleGenerator {
 
   /** 영어 기본 번들 머리말에서 기준 태그를 담는 항목의 이름입니다. 기준 태그 검사가 읽습니다. */
   public static final String TAG_HEADER = "웹앱 태그";
+
+  /** 영어 기본 번들 머리말에서 설정 정의 사본의 서버 버전을 담는 항목의 이름입니다. 기준 태그 검사가 읽습니다. */
+  public static final String SETTINGS_HEADER = "설정 정의 서버";
 
   public static final String ENGLISH_BUNDLE = "l10nkorean.properties";
   public static final String TRANSLATION_BUNDLE = "l10nkorean_ko.properties";
@@ -37,19 +41,26 @@ public final class EnglishBundleGenerator {
   }
 
   public static void main(String[] args) throws IOException, InterruptedException {
-    if (args.length == 4 && args[0].equals("generate")) {
-      generate(args[1], args[2], Path.of(args[3]));
+    if (args.length == 5 && args[0].equals("generate")) {
+      generate(args[1], args[2], Path.of(args[3]), Path.of(args[4]));
     } else if (args.length == 4 && args[0].equals("diff")) {
       diff(args[1], args[2], args[3]);
     } else {
-      System.err.println("사용법: generate <웹앱 태그> <default.ts 경로> <번들 폴더>");
+      System.err.println("사용법: generate <웹앱 태그> <default.ts 경로> <설정 사본 파일> <번들 폴더>");
       System.err.println("        diff <default.ts 경로> <이전 태그> <새 태그>");
       System.exit(2);
     }
   }
 
-  static void generate(String tag, String path, Path bundleDir) throws IOException, InterruptedException {
-    Map<String, String> english = read(tag, path);
+  static void generate(String tag, String path, Path settingsFile, Path bundleDir)
+      throws IOException, InterruptedException {
+    Map<String, String> webapp = read(tag, path);
+    Map<String, String> settings = BundleFile.readOrdered(settingsFile);
+    String settingsVersion = BundleFile.headerValue(settingsFile, ServerBundleSync.VERSION_HEADER);
+    if (settings.isEmpty() || settingsVersion == null) {
+      throw new IllegalStateException("설정 정의 사본이 없습니다. scripts/server-bundle.sh update를 먼저 실행하십시오: " + settingsFile);
+    }
+    Map<String, String> english = withSettings(webapp, settings);
     Path englishFile = bundleDir.resolve(ENGLISH_BUNDLE);
     Path translationFile = bundleDir.resolve(TRANSLATION_BUNDLE);
     Map<String, String> oldEnglish = toMap(BundleFile.read(englishFile));
@@ -58,7 +69,8 @@ public final class EnglishBundleGenerator {
     BundleFile.write(englishFile, List.of(
         "영문 번들 생성기가 만든 영어 기본 번들입니다. 손으로 고치지 않습니다.",
         TAG_HEADER + ": " + tag,
-        "원본: " + path), english);
+        "원본: " + path,
+        SETTINGS_HEADER + ": " + settingsVersion + " (" + settingsFile.getFileName() + "의 키를 웹앱 원본 키 뒤에 붙였습니다)"), english);
     assertReadsBack(englishFile, english);
 
     Map<String, String> translation = TranslationSync.sync(oldEnglish, english, oldTranslation);
@@ -69,9 +81,17 @@ public final class EnglishBundleGenerator {
     long kept = translation.entrySet().stream()
         .filter(e -> !e.getValue().equals(english.get(e.getKey())))
         .count();
-    System.out.println("원본: " + tag + " " + english.size() + "키");
+    System.out.println("원본: " + tag + " " + webapp.size() + "키, 설정 정의 " + settingsVersion + " "
+        + (english.size() - webapp.size()) + "키(웹앱 원본과 겹쳐 뺀 키 " + (settings.size() - english.size() + webapp.size()) + ")");
     System.out.println("이전 영어 기본 번들 대비: " + KeyDiff.between(oldEnglish, english).summary());
     System.out.println("번역 파일: 번역이 남은 키 " + kept + ", 영문 값인 키 " + (translation.size() - kept));
+  }
+
+  /** 웹앱 원본의 키 뒤에 설정 사본의 키를 붙입니다. 웹앱 원본에 이미 있는 키는 웹앱 원본의 값을 씁니다. */
+  static Map<String, String> withSettings(Map<String, String> webapp, Map<String, String> settings) {
+    Map<String, String> english = new LinkedHashMap<>(webapp);
+    settings.forEach(english::putIfAbsent);
+    return english;
   }
 
   static void diff(String path, String fromTag, String toTag) throws IOException, InterruptedException {
