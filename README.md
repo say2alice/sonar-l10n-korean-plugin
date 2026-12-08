@@ -94,7 +94,7 @@ SonarQube는 브라우저 언어 설정을 따릅니다. 브라우저 언어 목
 
 ## 개발자 안내
 
-이 저장소를 포크해 번역을 고치거나 플러그인을 개발하는 분을 위한 개요입니다. 개발 환경 구성, 저장소 구성, 번역 지침, 작업 절차, 검사 방법은 [개발 안내](DEVELOPMENT.md)에 있습니다.
+이 저장소를 포크해 번역을 고치거나 플러그인을 개발하는 분을 위한 개요입니다. 저장소 구성과 번역 지침은 [개발 안내](DEVELOPMENT.md)에 있습니다. 개발 환경과 작업 방식은 각자의 환경에 맞춥니다.
 
 ### 문의와 기여
 
@@ -112,18 +112,7 @@ SonarQube는 브라우저 언어 설정을 따릅니다. 브라우저 언어 목
 | 번역 원본 | SonarQube 웹앱 저장소 <https://github.com/SonarSource/sonarqube-webapp>의 `default.ts`입니다. 기준 태그는 `pom.xml`의 `sonarqube.webapp.tag`입니다 |
 | 번역 파일 | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties`. 값만 고치고, 키와 순서는 영문 번들 생성기가 맞춥니다 |
 | 번역 규칙 | 문체, 표기, 메시지 구문 규칙은 개발 안내의 번역 지침에, 용어는 `translation/glossary.tsv`에, 영문으로 두는 값의 규칙은 `translation/keep-english.txt`에 있습니다 |
-| 빌드와 검사 | JDK 25와 Maven Wrapper로 빌드합니다. `./mvnw verify`가 키 동기화, 자리표시자와 태그, 용어, 미번역을 검사합니다 |
-| 화면 확인 | `scripts/run-sonarqube.sh`가 빌드한 jar를 공식 Docker 이미지의 컨테이너에 설치합니다 |
-
-JDK 25를 `~/.m2/toolchains.xml`에 등록한 뒤 클론해 빌드합니다. 등록 방법은 개발 안내의 개발 환경 구성에 있습니다.
-
-```bash
-git clone https://github.com/say2alice/sonar-l10n-korean-plugin.git
-cd sonar-l10n-korean-plugin
-./mvnw clean verify
-```
-
-`BUILD SUCCESS`가 나오고 `target/sonar-l10n-korean-plugin-<버전>.jar`가 생겨야 합니다.
+| 빌드 | JDK 25가 필요한 Maven 프로젝트이며 Maven Wrapper(`./mvnw`)를 함께 둡니다 |
 
 ## 라이선스
 

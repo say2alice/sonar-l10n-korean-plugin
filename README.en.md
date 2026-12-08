@@ -94,7 +94,7 @@ SonarQube follows the browser language setting. Put Korean at the top of the bro
 
 ## Developer guide
 
-An overview for those who fork this repository to fix translations or develop the plugin. The detailed [development guide](DEVELOPMENT.md) (in Korean) covers environment setup, repository layout, translation guidelines, procedures, and checks.
+An overview for those who fork this repository to fix translations or develop the plugin. The [development guide](DEVELOPMENT.md) (in Korean) describes the repository layout and translation guidelines. Set up your development environment and workflow to suit your own setup.
 
 ### Contact and contributions
 
@@ -112,18 +112,7 @@ Report bugs, translation errors, and suggestions in GitHub issues <https://githu
 | Translation source | `default.ts` in the SonarQube web app repository <https://github.com/SonarSource/sonarqube-webapp>. The baseline tag is `sonarqube.webapp.tag` in `pom.xml` |
 | Translation file | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties`. Edit values only. The English bundle generator keeps the keys and their order |
 | Translation rules | Style, notation, and message syntax rules are in the translation guidelines of the development guide. Terms are in `translation/glossary.tsv`, and rules for values kept in English are in `translation/keep-english.txt` |
-| Build and checks | Build with JDK 25 and the Maven Wrapper. `./mvnw verify` checks key synchronization, placeholders and tags, terms, and untranslated keys |
-| Checking screens | `scripts/run-sonarqube.sh` installs the built jar in a container from the official Docker image |
-
-Register JDK 25 in `~/.m2/toolchains.xml`, then clone and build. Registration is described in the environment setup section of the development guide.
-
-```bash
-git clone https://github.com/say2alice/sonar-l10n-korean-plugin.git
-cd sonar-l10n-korean-plugin
-./mvnw clean verify
-```
-
-`BUILD SUCCESS` should appear and `target/sonar-l10n-korean-plugin-<version>.jar` should be created.
+| Build | A Maven project that requires JDK 25 and includes the Maven Wrapper (`./mvnw`) |
 
 ## License
 
