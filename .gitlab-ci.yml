@@ -14,23 +14,20 @@ variables:
   MAVEN_USER_HOME: "$CI_PROJECT_DIR/.m2"
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
 
-.maven:
-  image: eclipse-temurin:25-jdk
+# 빌드 이미지: ci/builder.Dockerfile. JDK, unzip, curl, jq와 JDK 25를 등록한 ~/.m2/toolchains.xml을 담습니다.
+# 태그 규칙과 만드는 절차는 문서 저장소 docs/operations/build-env/plugin-build-image.md에 있습니다
+.builder:
+  image: docker.way2java.net/sonar-l10n-builder:jdk25.0.5.1_2
   tags:
     - shared-docker
+
+.maven:
+  extends: .builder
   cache:
     key: maven
     paths:
       - .m2/repository
       - .m2/wrapper
-  before_script:
-    # mvnw는 unzip이 없으면 .tar.gz를 받아 .zip 기준으로 고정한 SHA-256 검증에 실패합니다. curl, jq는 릴리스 잡이 씁니다
-    - apt-get update -qq && apt-get install -y -qq --no-install-recommends unzip curl jq > /dev/null
-    # 컴파일과 테스트의 JDK는 Toolchains로 고르므로 이미지의 JDK 25를 등록합니다
-    - mkdir -p "$HOME/.m2"
-    - >-
-      printf '<toolchains><toolchain><type>jdk</type><provides><version>25</version></provides><configuration><jdkHome>%s</jdkHome></configuration></toolchain></toolchains>\n'
-      "$JAVA_HOME" > "$HOME/.m2/toolchains.xml"
 
 verify:
   extends: .maven
@@ -91,14 +88,10 @@ release:
 # GitLab 릴리스와 같은 릴리스를 GitHub 미러 저장소에 만듭니다(문서 저장소 ADR-0021).
 # 잡을 나눠 두어 GitHub 단계만 실패했을 때 이 잡만 다시 실행합니다. GITHUB_TOKEN은 보호 태그 v*에만 전달되는 CI/CD 변수입니다
 github-release:
-  image: eclipse-temurin:25-jdk
-  tags:
-    - shared-docker
+  extends: .builder
   needs:
     - release
   rules:
     - if: $CI_COMMIT_TAG
-  before_script:
-    - apt-get update -qq && apt-get install -y -qq --no-install-recommends curl jq > /dev/null
   script:
     - scripts/github-release.sh "$CI_COMMIT_TAG"
