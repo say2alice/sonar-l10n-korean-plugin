@@ -27,12 +27,12 @@ class GlossaryTest {
     assertThat(List.of(lines.get(0).split("\t", -1))).as("%s의 첫 줄", Bundles.GLOSSARY).isEqualTo(HEADER);
 
     Map<String, String> translation = Bundles.read(Bundles.TRANSLATION);
-    // 상용 번들 한국어 파일은 번들에만 있는 키만 봅니다. 나머지 키는 번역 파일과 값이 같습니다
+    // 서버 번들 한국어 파일은 번들에만 있는 키만 봅니다. 나머지 키는 번역 파일과 값이 같습니다
     Map<String, String> values = new TreeMap<>(translation);
-    for (String bundle : Bundles.commercialBundles()) {
-      Bundles.commercialKorean(bundle).forEach((key, value) -> {
+    for (Bundles.Copied bundle : Bundles.copiedBundles()) {
+      bundle.koreanValues().forEach((key, value) -> {
         if (!translation.containsKey(key)) {
-          values.put(bundle + "_ko " + key, value);
+          values.put(bundle.koreanName() + " " + key, value);
         }
       });
     }

@@ -39,8 +39,40 @@ key settings.almintegration.github.manifest.name.placeholder
 key settings.almintegration.github.manifest.organization.placeholder
 key settings.authentication.gitlab.form.allowedGroups.placeholder
 
-# 프로그래밍 언어 이름만으로 된 설정 범주
+# 프로그래밍 언어, 분석 도구, 플랫폼 이름만으로 된 설정 범주와 하위 범주
 key property.category.java
+key property.category.AzureResourceManager
+key property.category.C#
+key property.category.CloudFormation
+key property.category.Docker
+key property.category.External Analyzers.Android
+key property.category.External Analyzers.JavaScript/TypeScript
+key property.category.Flex
+key property.category.JaCoCo
+key property.category.Java
+key property.category.JavaScript / TypeScript
+key property.category.JavaScript / TypeScript.TypeScript
+key property.category.Kotlin
+key property.category.Kubernetes
+key property.category.PHP.PHPUnit
+key property.category.Terraform
+key property.category.VB.NET
+key property.category.java.JUnit
+key property.category.authentication.bitbucket
+key property.category.authentication.github
+key property.category.authentication.gitlab
+key property.category.authentication.saml
+
+# 설정 키를 그대로 이름으로 쓰는 설정(sonar.coverage.jacoco.xmlReportPaths)
+pattern sonar(\.[A-Za-z0-9_-]+)+
+
+# Bitbucket의 OAuth consumer 자격 증명 이름. Bitbucket 화면의 이름과 맞춥니다
+key property.sonar.auth.bitbucket.clientId.secured.name
+key property.sonar.auth.bitbucket.clientSecret.secured.name
+
+# 서비스 이름만으로 된 설정 이름과 링크 문구
+key property.sonar.lf.gravatarServerUrl.name
+key issue.transition.community_plug_link
 
 # 서비스 이름과 상태 인자만으로 된 알림(Sonar SCA {0})
 key property.sca.message.updated

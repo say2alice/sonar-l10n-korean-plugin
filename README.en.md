@@ -28,7 +28,7 @@ Download `sonar-l10n-korean-plugin-<version>.jar` from the release that matches 
 
 | Server (Community Build) | Release |
 | --- | --- |
-| 26.12 | `v26.12.0` |
+| 26.12 | `v26.12.1` |
 | 26.11 | `v26.11.1` |
 | 26.1 ~ 26.10 | `v26.10.1` |
 
@@ -38,20 +38,20 @@ From `v26.12.0`, each release supports only its baseline version and later. Rele
 
 #### Docker container
 
-Install on a server running from the official Docker image. In the commands, `sonarqube` is the container name and `26.12.0` is the version to install. Replace both with your actual values.
+Install on a server running from the official Docker image. In the commands, `sonarqube` is the container name and `26.12.1` is the version to install. Replace both with your actual values.
 
 1. Download the jar.
 
     ```bash
-    curl -fLO https://gitlab.way2java.net/api/v4/projects/105/packages/generic/sonar-l10n-korean-plugin/26.12.0/sonar-l10n-korean-plugin-26.12.0.jar
+    curl -fLO https://gitlab.way2java.net/api/v4/projects/105/packages/generic/sonar-l10n-korean-plugin/26.12.1/sonar-l10n-korean-plugin-26.12.1.jar
     ```
 
-    `sonar-l10n-korean-plugin-26.12.0.jar` should appear in the current folder.
+    `sonar-l10n-korean-plugin-26.12.1.jar` should appear in the current folder.
 
 2. Copy the jar to the container's plugin folder.
 
     ```bash
-    docker cp sonar-l10n-korean-plugin-26.12.0.jar sonarqube:/opt/sonarqube/extensions/plugins/
+    docker cp sonar-l10n-korean-plugin-26.12.1.jar sonarqube:/opt/sonarqube/extensions/plugins/
     ```
 
     No output means success. When you type the command in a terminal, a line starting with `Successfully copied` appears.
@@ -70,7 +70,7 @@ Install on a server running from the official Docker image. In the commands, `so
     docker logs sonarqube | grep "Korean Pack"
     ```
 
-    A line containing `Deploy Korean Pack / 26.12.0` should appear. If not, check the path in step 2 and the server version.
+    A line containing `Deploy Korean Pack / 26.12.1` should appear. If not, check the path in step 2 and the server version.
 
 5. The first time you log in as an administrator, a plugin installation risk consent screen appears. Accept it.
 
@@ -94,7 +94,7 @@ SonarQube follows the browser language setting. Put Korean at the top of the bro
 
 ## Developer guide
 
-An overview for those who fork this repository to fix translations or develop the plugin. The detailed [development guide](DEVELOPMENT.md) (in Korean) covers environment setup, repository layout, translation guidelines, procedures, and checks.
+An overview for those who fork this repository to fix translations or develop the plugin. The [development guide](DEVELOPMENT.md) (in Korean) describes the repository layout and translation guidelines. Set up your development environment and workflow to suit your own setup.
 
 ### Contact and contributions
 
@@ -109,21 +109,10 @@ Report bugs, translation errors, and suggestions in GitHub issues <https://githu
 
 | Item | Details |
 | --- | --- |
-| Translation source | `default.ts` in the SonarQube web app repository <https://github.com/SonarSource/sonarqube-webapp>. The baseline tag is `sonarqube.webapp.tag` in `pom.xml` |
-| Translation file | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties`. Edit values only. The English bundle generator keeps the keys and their order |
+| Translation source | `default.ts` in the SonarQube web app repository <https://github.com/SonarSource/sonarqube-webapp>, `core.properties` in the server jar of the same version, and the server setting definitions. The baseline is `sonarqube.webapp.tag` and `sonarqube.version` in `pom.xml` |
+| Translation file | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties` (web app keys and setting names) and `core_ko.properties` (keys of the server `core` bundle). Edit values only. The tools keep the keys and their order |
 | Translation rules | Style, notation, and message syntax rules are in the translation guidelines of the development guide. Terms are in `translation/glossary.tsv`, and rules for values kept in English are in `translation/keep-english.txt` |
-| Build and checks | Build with JDK 25 and the Maven Wrapper. `./mvnw verify` checks key synchronization, placeholders and tags, terms, and untranslated keys |
-| Checking screens | `scripts/run-sonarqube.sh` installs the built jar in a container from the official Docker image |
-
-Register JDK 25 in `~/.m2/toolchains.xml`, then clone and build. Registration is described in the environment setup section of the development guide.
-
-```bash
-git clone https://github.com/say2alice/sonar-l10n-korean-plugin.git
-cd sonar-l10n-korean-plugin
-./mvnw clean verify
-```
-
-`BUILD SUCCESS` should appear and `target/sonar-l10n-korean-plugin-<version>.jar` should be created.
+| Build | A Maven project that requires JDK 25 and includes the Maven Wrapper (`./mvnw`) |
 
 ## License
 

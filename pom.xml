@@ -6,7 +6,7 @@
 
   <groupId>net.way2java.sonar.l10n</groupId>
   <artifactId>sonar-l10n-korean-plugin</artifactId>
-  <version>26.12.0</version>
+  <version>26.12.1</version>
   <packaging>sonar-plugin</packaging>
 
   <name>Korean Pack</name>
@@ -201,7 +201,7 @@
       </plugin>
 
       <plugin>
-        <!-- 영문 번들 생성기, 상용 번들 동기화 도구, 번역 보조 도구를 Toolchains의 JDK로 실행합니다. 빌드 단계에는 묶지 않고 scripts/의 스크립트가 호출합니다 -->
+        <!-- 영문 번들 생성기, 서버 번들과 상용 번들 동기화 도구, 번역 보조 도구를 Toolchains의 JDK로 실행합니다. 빌드 단계에는 묶지 않고 scripts/의 스크립트가 호출합니다 -->
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
         <version>${exec-maven-plugin.version}</version>
@@ -220,6 +220,7 @@
                 <argument>generate</argument>
                 <argument>${sonarqube.webapp.tag}</argument>
                 <argument>${sonarqube.webapp.messages.path}</argument>
+                <argument>${project.basedir}/translation/setting-definitions.properties</argument>
                 <argument>${project.basedir}/src/main/resources/org/sonar/l10n</argument>
               </arguments>
             </configuration>
@@ -235,6 +236,35 @@
                 <argument>${sonarqube.webapp.messages.path}</argument>
                 <argument>${diff.from}</argument>
                 <argument>${diff.to}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>server-sync</id>
+            <configuration>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>net.way2java.sonar.l10n.korean.generator.ServerBundleSync</argument>
+                <argument>sync</argument>
+                <argument>${project.basedir}/translation/server</argument>
+                <argument>${project.basedir}/src/main/resources/org/sonar/l10n</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>server-update</id>
+            <configuration>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>net.way2java.sonar.l10n.korean.generator.ServerBundleSync</argument>
+                <argument>update</argument>
+                <argument>${server.jar}</argument>
+                <argument>${server.settings}</argument>
+                <argument>${project.basedir}/translation/server</argument>
+                <argument>${project.basedir}/translation/setting-definitions.properties</argument>
+                <argument>${project.basedir}/src/main/resources/org/sonar/l10n</argument>
               </arguments>
             </configuration>
           </execution>

@@ -13,18 +13,24 @@ import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 
+/**
+ * `core_ko.properties`가 jar 자리에 있고 `core` 사본의 키를 담는지 확인합니다(문서 저장소 ADR-0027). 키 동기화와 번역 검사는
+ * {@link CopiedBundleTest}가 맡습니다.
+ */
 class CoreKoBundleTest {
 
   private static final String BUNDLE = "/org/sonar/l10n/core_ko.properties";
 
-  // FR-TR-03
+  // FR-TR-06
   @Test
-  void bundleExistsWithoutKeys() throws IOException {
+  void bundleHoldsTheCopiedCoreKeys() throws IOException {
     try (InputStream in = CoreKoBundleTest.class.getResourceAsStream(BUNDLE)) {
       assertThat(in).as("%s가 있어야 합니다", BUNDLE).isNotNull();
       Properties bundle = new Properties();
       bundle.load(new InputStreamReader(in, StandardCharsets.UTF_8));
-      assertThat(bundle).as("%s에는 키를 넣지 않습니다", BUNDLE).isEmpty();
+      assertThat(bundle.keySet())
+          .as("%s의 키는 %s의 키와 같아야 합니다. scripts/server-bundle.sh sync를 실행하십시오", BUNDLE, Bundles.SERVER)
+          .isEqualTo(Bundles.read(Bundles.SERVER.resolve("core.properties")).keySet());
     }
   }
 }

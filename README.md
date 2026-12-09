@@ -28,7 +28,7 @@ SonarQube Community Build의 웹 화면을 한국어로 표시하는 언어팩 �
 
 | 서버(Community Build) | 릴리스 |
 | --- | --- |
-| 26.12 | `v26.12.0` |
+| 26.12 | `v26.12.1` |
 | 26.11 | `v26.11.1` |
 | 26.1 ~ 26.10 | `v26.10.1` |
 
@@ -38,20 +38,20 @@ SonarQube Community Build의 웹 화면을 한국어로 표시하는 언어팩 �
 
 #### Docker 컨테이너
 
-공식 Docker 이미지로 실행 중인 서버에 설치합니다. 명령의 `sonarqube`는 컨테이너 이름, `26.12.0`은 설치할 버전입니다. 실제 값으로 바꿔 입력합니다.
+공식 Docker 이미지로 실행 중인 서버에 설치합니다. 명령의 `sonarqube`는 컨테이너 이름, `26.12.1`은 설치할 버전입니다. 실제 값으로 바꿔 입력합니다.
 
 1. jar를 내려받습니다.
 
     ```bash
-    curl -fLO https://gitlab.way2java.net/api/v4/projects/105/packages/generic/sonar-l10n-korean-plugin/26.12.0/sonar-l10n-korean-plugin-26.12.0.jar
+    curl -fLO https://gitlab.way2java.net/api/v4/projects/105/packages/generic/sonar-l10n-korean-plugin/26.12.1/sonar-l10n-korean-plugin-26.12.1.jar
     ```
 
-    현재 폴더에 `sonar-l10n-korean-plugin-26.12.0.jar`가 생겨야 합니다.
+    현재 폴더에 `sonar-l10n-korean-plugin-26.12.1.jar`가 생겨야 합니다.
 
 2. jar를 컨테이너의 플러그인 폴더에 복사합니다.
 
     ```bash
-    docker cp sonar-l10n-korean-plugin-26.12.0.jar sonarqube:/opt/sonarqube/extensions/plugins/
+    docker cp sonar-l10n-korean-plugin-26.12.1.jar sonarqube:/opt/sonarqube/extensions/plugins/
     ```
 
     아무것도 출력되지 않으면 됩니다. 터미널에서 직접 입력하면 `Successfully copied`로 시작하는 줄이 나옵니다.
@@ -70,7 +70,7 @@ SonarQube Community Build의 웹 화면을 한국어로 표시하는 언어팩 �
     docker logs sonarqube | grep "Korean Pack"
     ```
 
-    `Deploy Korean Pack / 26.12.0`이 든 줄이 나와야 합니다. 나오지 않으면 2단계의 경로와 서버 버전을 확인합니다.
+    `Deploy Korean Pack / 26.12.1`이 든 줄이 나와야 합니다. 나오지 않으면 2단계의 경로와 서버 버전을 확인합니다.
 
 5. 관리자로 처음 로그인하면 플러그인 설치 위험 동의 화면이 나옵니다. 동의합니다.
 
@@ -94,7 +94,7 @@ SonarQube는 브라우저 언어 설정을 따릅니다. 브라우저 언어 목
 
 ## 개발자 안내
 
-이 저장소를 포크해 번역을 고치거나 플러그인을 개발하는 분을 위한 개요입니다. 개발 환경 구성, 저장소 구성, 번역 지침, 작업 절차, 검사 방법은 [개발 안내](DEVELOPMENT.md)에 있습니다.
+이 저장소를 포크해 번역을 고치거나 플러그인을 개발하는 분을 위한 개요입니다. 저장소 구성과 번역 지침은 [개발 안내](DEVELOPMENT.md)에 있습니다. 개발 환경과 작업 방식은 각자의 환경에 맞춥니다.
 
 ### 문의와 기여
 
@@ -109,21 +109,10 @@ SonarQube는 브라우저 언어 설정을 따릅니다. 브라우저 언어 목
 
 | 항목 | 내용 |
 | --- | --- |
-| 번역 원본 | SonarQube 웹앱 저장소 <https://github.com/SonarSource/sonarqube-webapp>의 `default.ts`입니다. 기준 태그는 `pom.xml`의 `sonarqube.webapp.tag`입니다 |
-| 번역 파일 | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties`. 값만 고치고, 키와 순서는 영문 번들 생성기가 맞춥니다 |
+| 번역 원본 | SonarQube 웹앱 저장소 <https://github.com/SonarSource/sonarqube-webapp>의 `default.ts`, 같은 버전 서버 jar의 `core.properties`, 서버 설정 정의입니다. 기준 버전은 `pom.xml`의 `sonarqube.webapp.tag`, `sonarqube.version`입니다 |
+| 번역 파일 | `src/main/resources/org/sonar/l10n/l10nkorean_ko.properties`(웹앱 키와 설정 이름), `core_ko.properties`(서버 `core` 번들의 키). 값만 고치고, 키와 순서는 도구가 맞춥니다 |
 | 번역 규칙 | 문체, 표기, 메시지 구문 규칙은 개발 안내의 번역 지침에, 용어는 `translation/glossary.tsv`에, 영문으로 두는 값의 규칙은 `translation/keep-english.txt`에 있습니다 |
-| 빌드와 검사 | JDK 25와 Maven Wrapper로 빌드합니다. `./mvnw verify`가 키 동기화, 자리표시자와 태그, 용어, 미번역을 검사합니다 |
-| 화면 확인 | `scripts/run-sonarqube.sh`가 빌드한 jar를 공식 Docker 이미지의 컨테이너에 설치합니다 |
-
-JDK 25를 `~/.m2/toolchains.xml`에 등록한 뒤 클론해 빌드합니다. 등록 방법은 개발 안내의 개발 환경 구성에 있습니다.
-
-```bash
-git clone https://github.com/say2alice/sonar-l10n-korean-plugin.git
-cd sonar-l10n-korean-plugin
-./mvnw clean verify
-```
-
-`BUILD SUCCESS`가 나오고 `target/sonar-l10n-korean-plugin-<버전>.jar`가 생겨야 합니다.
+| 빌드 | JDK 25가 필요한 Maven 프로젝트이며 Maven Wrapper(`./mvnw`)를 함께 둡니다 |
 
 ## 라이선스
 

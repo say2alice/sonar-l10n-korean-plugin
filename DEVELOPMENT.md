@@ -49,7 +49,7 @@ cd sonar-l10n-korean-plugin
 
 ## 저장소 구성
 
-SonarQube 웹 화면 문구의 원본은 서버의 `core.properties`에서 웹앱 저장소의 `default.ts`로 변경되었습니다. 그래서 이 언어팩은 웹앱 `default.ts`의 키 전체를 `core_ko.properties`가 아닌 플러그인 자체 번들 `l10nkorean`에 담아 번역합니다.
+SonarQube 웹 화면 문구의 영문은 세 곳에 있습니다. 웹앱 저장소의 `default.ts`, 서버 jar의 `core.properties`, 서버의 설정 정의입니다. 이 언어팩은 영문 키가 있는 자리에 맞춰 번역을 둡니다. 웹앱 키는 플러그인 자체 번들 `l10nkorean`에, 서버 `core` 번들의 키는 `core_ko.properties`에 둡니다. 설정 정의의 이름과 설명은 영문 키가 없으므로, 설정 정의에서 영문 사본을 만들어 `l10nkorean`에 키로 둡니다.
 
 jar에 들어가는 것은 진입점 클래스 하나와 번들 파일입니다. 나머지는 번역 파일을 만들고 검사하는 도구입니다.
 
@@ -62,6 +62,7 @@ jar에 들어가는 것은 진입점 클래스 하나와 번들 파일입니다.
 ├── release-notes/                  # 릴리스 노트(v<버전>.md)와 템플릿
 ├── scripts/
 │   ├── english-bundle.sh           # 영문 번들 생성기 실행
+│   ├── server-bundle.sh            # 서버 번들 동기화 도구 실행
 │   ├── commercial-bundle.sh        # 상용 번들 동기화 도구 실행
 │   ├── translation-sheet.sh        # 번역 대조표 생성
 │   ├── key-usage.sh                # 웹앱 원본에서 키의 쓰임 검색
@@ -72,6 +73,8 @@ jar에 들어가는 것은 진입점 클래스 하나와 번들 파일입니다.
 ├── translation/
 │   ├── glossary.tsv                # 용어집
 │   ├── keep-english.txt            # 영문 그대로 두는 값의 규칙
+│   ├── setting-definitions.properties  # 서버 설정 정의에서 만든 영문 사본
+│   ├── server/                     # Community Build 서버 core 번들의 영문 사본. jar에 들어가지 않습니다
 │   └── commercial/                 # 상용 에디션 서버 번들의 영문 사본. jar에 들어가지 않습니다
 └── src/
     ├── main/                       # jar에 들어가는 부분
@@ -83,7 +86,7 @@ jar에 들어가는 것은 진입점 클래스 하나와 번들 파일입니다.
     │       └── <상용 번들>_ko.properties  # governance_ko.properties 등 일곱 개
     └── test/                       # 번들 검사와 도구. jar에 들어가지 않습니다
         └── java/.../korean/
-            ├── generator/          # 영문 번들 생성기, 상용 번들 동기화 도구
+            ├── generator/          # 영문 번들 생성기, 서버 번들과 상용 번들 동기화 도구
             ├── TranslationSheet.java  # 번역 대조표 도구
             └── *Test.java          # 번들 검사
 ```
@@ -93,9 +96,9 @@ jar에 들어가는 파일입니다.
 | 파일 | 역할 | 고치는 방법 |
 | --- | --- | --- |
 | `KoreanPackPlugin.java` | SonarQube가 플러그인을 적재하는 진입점입니다. 확장을 등록하지 않습니다 | 바꿀 일이 거의 없습니다 |
-| `l10nkorean.properties` | 영어 기본 번들입니다. 서버가 이 파일로 번들의 키를 등록합니다 | 영문 번들 생성기가 만듭니다. 손으로 고치지 않습니다 |
+| `l10nkorean.properties` | 영어 기본 번들입니다. 서버가 이 파일로 번들의 키를 등록합니다. 웹앱 원본의 키 뒤에 설정 정의 사본의 키가 붙습니다 | 영문 번들 생성기가 만듭니다. 손으로 고치지 않습니다 |
 | `l10nkorean_ko.properties` | 화면에 나오는 한국어 번역입니다. 번역하지 않은 키는 영문 값입니다 | 값만 고칩니다. 키와 순서는 영문 번들 생성기가 맞춥니다 |
-| `core_ko.properties` | 서버가 한국어 로캘로 응답하게 합니다. 키를 넣지 않습니다 | 고치지 않습니다 |
+| `core_ko.properties` | 서버 `core` 번들의 한국어 번역입니다. 서버가 한국어 로캘로 응답하게 하는 데도 쓰입니다. 키는 `translation/server/core.properties`의 영문 사본과 같습니다 | 번역 파일에도 있는 키는 번역 파일에서 고치고 `scripts/server-bundle.sh sync`로 옮깁니다. `core`에만 있는 키는 이 파일에서 값만 고칩니다 |
 | `<상용 번들>_ko.properties` | 상용 에디션 서버 본체의 번들(`governance` 등)이 우리 번역을 가리지 않게 합니다. 키는 `translation/commercial/`의 영문 사본과 같습니다 | 번역 파일에도 있는 키는 번역 파일에서 고치고 `scripts/commercial-bundle.sh sync`로 옮깁니다. 번들에만 있는 키는 이 파일에서 값만 고칩니다 |
 
 도구는 jar에 넣지 않으면서 빌드와 같은 JDK로 실행하려고 테스트 소스에 두며, `scripts/`의 스크립트가 실행합니다.
@@ -170,7 +173,7 @@ key github
 | `translation/glossary.tsv` | 새 용어를 정했을 때. 여러 화면에서 되풀이되는 기능 용어와 번역이 갈릴 수 있는 동작, 상태 낱말만 올립니다. 탭으로 구분한 열은 `english`, `korean`, `forbidden`(쓰지 않는 표기, 여럿이면 `\|`로 구분), `note`(쓰임과 근거)입니다 |
 | `translation/keep-english.txt` | 값 전체를 영문으로 두기로 했을 때 |
 
-번역 대조표는 키마다 원문, 지금 번역, 중국어 팩과 일본어 팩의 번역을 나란히 둔 TSV입니다. 참고 팩은 이 저장소의 `local/reference/`에 클론합니다. 없으면 참고 열만 비웁니다.
+번역 대조표는 키마다 원문, 지금 번역, 중국어 팩과 일본어 팩의 번역을 나란히 둔 TSV입니다. 두 팩의 번역은 각 팩의 저장소에서 읽습니다. 그래서 처음 한 번 저장소 루트에서 아래 명령으로 두 저장소를 받아 둡니다. 받는 곳인 `local/`은 Git이 추적하지 않는 폴더입니다. 다른 곳에 받았으면 두 저장소가 든 폴더를 환경 변수 `L10N_REFERENCE_DIR`로 지정합니다. 받지 않아도 대조표는 만들어지며, 그때는 두 팩의 열이 비어 있습니다.
 
 ```bash
 git clone --depth 1 https://github.com/xuhuisheng/sonar-l10n-zh.git local/reference/sonar-l10n-zh
@@ -203,7 +206,13 @@ git clone --depth 1 https://github.com/cresco-sonar/sonar-l10n-ja.git local/refe
 
     키마다 `== <키>` 줄 다음에 그 키를 쓰는 소스 파일과 줄 번호가 나와야 합니다. 키 이름을 조합해 쓰는 곳은 나오지 않습니다.
 
-3. 번역 파일의 값을 고치고 빌드해 검사를 통과하는지 확인합니다.
+3. 번역 파일의 값을 고치고, 같은 키를 가진 서버 번들 한국어 파일에 값을 옮깁니다. `core`에만 있는 키는 `core_ko.properties`에서 직접 고칩니다.
+
+    ```bash
+    scripts/server-bundle.sh sync && scripts/commercial-bundle.sh sync
+    ```
+
+4. 빌드해 검사를 통과하는지 확인합니다.
 
     ```bash
     ./mvnw verify
@@ -231,7 +240,7 @@ cd -
 
 ### 기준 원본 갱신
 
-기준 원본은 `pom.xml`의 `sonarqube.webapp.tag`, `sonarqube.webapp.messages.path`입니다. 새 Community Build가 나오면 이 값을 그 버전의 웹앱 태그로 바꾼 뒤 영어 기본 번들을 다시 만듭니다. GitHub에 접속할 수 있어야 합니다. 26.12부터 `default.ts`는 키를 담지 않고 같은 폴더의 JSON 파일을 펼치며, 생성기가 그 JSON 파일도 같은 태그에서 받아 펼친 순서대로 합칩니다.
+기준 원본은 `pom.xml`의 `sonarqube.webapp.tag`, `sonarqube.webapp.messages.path`입니다. 새 Community Build가 나오면 이 값을 그 버전의 웹앱 태그로 바꾼 뒤 영어 기본 번들을 다시 만듭니다. GitHub에 접속할 수 있어야 합니다. 26.12부터 `default.ts`에는 키가 없고, 같은 폴더의 JSON 파일을 가져와 하나로 합칩니다. 생성기도 같은 태그에서 그 JSON 파일을 받아 `default.ts`에 적힌 순서대로 합칩니다.
 
 1. 두 태그 사이의 키 차이를 봅니다. 태그는 비교할 버전으로 바꿔 입력합니다.
 
@@ -249,9 +258,31 @@ cd -
 
     `원본: <태그> <키 수>키`로 시작하는 세 줄이 나와야 합니다. 추가된 키와 값이 바뀐 키는 영문 값이 되어 미번역으로 보고됩니다.
 
+3. `pom.xml`의 `sonarqube.version`을 같은 Community Build 버전으로 바꾼 뒤 서버 번들과 설정 정의 사본을 다시 씁니다. 다음 절의 `update`입니다.
+
+### 서버 번들 갱신
+
+서버 jar의 `core` 번들에는 웹앱 원본에 없는 키가 있고, 서버 설정의 이름과 설명은 어느 번들에도 영문 키가 없습니다. 그래서 `core` 번들의 영문 사본을 `translation/server/core.properties`에, 설정 정의에서 만든 영문 사본을 `translation/setting-definitions.properties`에 둡니다. 영문 번들 생성기는 설정 사본의 키를 영어 기본 번들에 이어 붙입니다.
+
+번역 파일의 값을 고친 뒤에는 `core_ko.properties`를 맞춥니다.
+
+```bash
+scripts/server-bundle.sh sync
+```
+
+`core: <키 수>키, 번역 파일과 같은 키 <수>, 번들에만 있는 키 <수>(영문 값 <수>)` 줄이 나와야 합니다.
+
+기준 버전을 바꿀 때는 `pom.xml`의 `sonarqube.version`으로 공식 이미지 `sonarqube:<버전>-community`에서 두 사본을 다시 씁니다. Docker와 jq가 필요하고 이미지를 미리 받아 둡니다. 임시 컨테이너를 실행해 설정 정의를 읽고, 끝나면 지웁니다.
+
+```bash
+scripts/server-bundle.sh update
+```
+
+`서버: <버전>` 다음에 `core`와 설정 사본의 키 추가, 삭제, 값 변경 수가 나오고, 이어서 영문 번들 생성기의 세 줄이 나와야 합니다. 영문이 바뀐 키와 새 키는 영문 값이 되어 미번역으로 보고됩니다. 설정 정의의 중괄호는 웹앱이 같은 글자로 표시하도록 ICU 규칙으로 감쌉니다(`'{'SIZE'}'`). 번역에서도 그대로 둡니다. HTML 태그가 있는 설명은 키를 만들지 않습니다. 웹앱이 키가 있는 설명의 태그를 글자로 표시하기 때문이며, 이 설명은 서버가 주는 영문으로 나옵니다.
+
 ### 상용 번들 갱신
 
-상용 에디션 서버 본체의 번들 일곱 개(`governance` 등)는 같은 키가 있으면 우리 번역을 가립니다. 그래서 번들마다 한국어 파일을 둡니다. 영문 사본은 `translation/commercial/`에, 한국어 파일은 `src/main/resources/org/sonar/l10n/<번들>_ko.properties`에 있습니다.
+상용 에디션 서버 본체의 번들 일곱 개(`governance` 등)는 같은 키가 있으면 이 언어팩의 번역을 덮어씁니다. 그래서 번들마다 한국어 파일을 둡니다. 영문 사본은 `translation/commercial/`에, 한국어 파일은 `src/main/resources/org/sonar/l10n/<번들>_ko.properties`에 있습니다.
 
 번역 파일의 값을 고쳤거나 기준 원본을 갱신한 뒤에는 한국어 파일을 맞춥니다.
 
@@ -279,7 +310,7 @@ cd -
     ./mvnw verify
     ```
 
-    `상용 번들 미번역 키 <수>`가 나오고, 목록이 `target/untranslated-commercial-keys.txt`에 생겨야 합니다.
+    `서버 번들 미번역 키 <수>`가 나오고, 목록이 `target/untranslated-copied-keys.txt`에 생겨야 합니다.
 
 ## 검사와 화면 확인
 
@@ -290,11 +321,11 @@ cd -
 | 검사 | 확인하는 것 |
 | --- | --- |
 | 번들 동기화 | 번역 파일과 영어 기본 번들의 키가 같습니다 |
-| 기준 태그 | 영어 기본 번들을 만든 웹앱 태그가 `pom.xml`의 기준 태그와 같습니다 |
+| 기준 태그 | 영어 기본 번들을 만든 웹앱 태그가 `pom.xml`의 기준 태그와 같고, 서버 번들 사본과 설정 정의 사본을 꺼낸 서버 버전이 `sonarqube.version`과 같습니다 |
 | 번역 품질 | 자리표시자, ICU 구문, 태그가 원문과 같습니다 |
 | 미번역 | 미번역 키의 수와 목록을 `target/untranslated-keys.txt`에 씁니다 |
 | 용어 | 번역에 용어집의 금지 표기가 없습니다 |
-| 상용 번들 | 한국어 파일의 키가 영문 사본과 같고, 번역 파일에도 있는 키의 값이 번역 파일과 같습니다 |
+| 서버 번들 | `core_ko.properties`와 상용 번들 한국어 파일의 키가 영문 사본과 같고, 번역 파일에도 있는 키의 값이 번역 파일과 같습니다. 번들에만 있는 키의 미번역 목록을 `target/untranslated-copied-keys.txt`에 씁니다 |
 
 모든 키가 번역되었는지까지 확인하려면 미번역을 실패로 처리합니다.
 
@@ -304,7 +335,7 @@ cd -
     ./mvnw clean verify -Dtranslation.requireComplete=true
     ```
 
-    `미번역 키 0 / <전체 키 수>`, `상용 번들 미번역 키 0`, `BUILD SUCCESS`가 나와야 합니다.
+    `미번역 키 0 / <전체 키 수>`, `서버 번들 미번역 키 0`, `BUILD SUCCESS`가 나와야 합니다.
 
 ### Docker 컨테이너에서 화면 확인
 

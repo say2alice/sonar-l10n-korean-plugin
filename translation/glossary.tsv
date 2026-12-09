@@ -362,3 +362,10 @@ Snoozed	일시 보류	열림 전환 대기	이슈 상태 DEFERRED의 화면 이�
 Remediation	수정		수정 작업량, 수동 수정, 자동 수정과 같은 낱말입니다. 조치는 쓰지 않습니다. 대시보드 위젯 Main branch remediation, Pull request remediation은 브랜치를 고친다는 뜻으로 읽히지 않게 메인 브랜치 발견 사항 수정, 풀 리퀘스트 발견 사항 수정으로 옮깁니다(26.12). Remediation overview는 수정 개요입니다. 기능 이름 Remediation Agent는 영문으로 둡니다. 사용자 결정
 Introduced	신규 발생	도입됨	수정 위젯에서 이슈나 의존성 위험이 새로 생긴 것(26.12). Introduced vs. closed는 신규 발생 대 닫힘입니다. 이슈 속성 issue.introduced(발생 시점)와 구별합니다. New Code는 여전히 새 코드입니다. 사용자 결정
 Dry Run	모의 실행	시험 실행|드라이 런	머지 리퀘스트나 풀 리퀘스트를 열지 않고 결과만 확인하는 CI 구성 실행(26.12). 사용자 결정
+Report	보고서	리포트	커버리지 보고서, 테스트 실행 보고서, 외부 분석 도구 보고서. Report Paths는 보고서 경로입니다(서버 설정, 26.12)
+File Suffixes	파일 접미사		언어별 파일 확장자 설정(서버 설정, 26.12)
+Provider	공급자		SCM 공급자, Terraform 공급자. Service Provider(SAML)는 서비스 공급자입니다(서버 설정, 26.12)
+Consumer Key	Consumer Key	컨슈머	Bitbucket OAuth consumer의 자격 증명. Bitbucket 화면의 이름이므로 영문으로 둡니다. Consumer Secret, OAuth consumer도 같습니다(서버 설정, 26.12). 사용자 결정
+In-code Issue Resolution	코드 내 이슈 해결		코드 주석으로 이슈를 해결하는 기능의 설정 범주(서버 설정, 26.12)
+Anticipated Transition	미리 지정한 상태 전환	사전 상태 전환|예상된 상태 전환	아직 발견되지 않은 이슈에 미리 등록해 두고 다음 분석에서 이슈가 발견되면 적용하는 상태 전환(api/issues/anticipated_transitions). 예측이 아니므로 예상, 예정을 쓰지 않습니다(서버 설정, 26.12). 사용자 결정
+Orphan File	고립 파일		분석 대상과 연결되지 않은 파일. Orphan Pull Request(브랜치 없는 PR)와 구분합니다(서버 설정, 26.12)
