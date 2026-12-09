@@ -59,6 +59,7 @@ jar에 들어가는 것은 진입점 클래스 하나와 번들 파일입니다.
 ├── pom.xml                         # 빌드 설정. 기준 웹앱 태그 등 기준 버전은 이 파일의 속성에만 둡니다
 ├── mvnw, .mvn/wrapper/             # Maven Wrapper
 ├── .gitlab-ci.yml                  # 관리자 GitLab의 CI 검증 잡과 릴리스 잡
+├── ci/builder.Dockerfile           # CI 잡의 빌드 이미지(JDK 25, unzip, curl, jq, Toolchains 설정)
 ├── release-notes/                  # 릴리스 노트(v<버전>.md)와 템플릿
 ├── scripts/
 │   ├── english-bundle.sh           # 영문 번들 생성기 실행
